@@ -47,8 +47,11 @@ web_modules/
 # TypeScript cache
 *.tsbuildinfo
 
-# Optional npm cache directory
-.npm
+# Checkpoints and traces
+.tirion/checkpoints/
+.tirion/traces/
+.env
+.env.*
 
 # Optional eslint cache
 .eslintcache
