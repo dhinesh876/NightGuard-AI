@@ -33,7 +33,19 @@ jobs:
         run: npm run lint
 
       - name: Run Tests with Coverage
-        run: npm run coverage
+        run: npm run coverage -- --coverage.reporter=text --coverage.reporter=lcov
+
+      - name: Authenticate with SonarQube Cloud (OIDC)
+        uses: SonarSource/sonarqube-auth-action@v1
+        id: sonarqube-auth
+
+      - name: SonarQube Cloud Scan
+        uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          args: >
+            -Dsonar.organization=${{ steps.sonarqube-auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.sonarqube-auth.outputs.project-key }}
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
 
       - name: Build Project
         run: npm run build
