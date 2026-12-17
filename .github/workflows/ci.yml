@@ -1,10 +1,11 @@
+
 name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,10 +17,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js v24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
 
@@ -35,19 +38,20 @@ jobs:
       - name: Run Tests with Coverage
         run: npm run coverage -- --coverage.reporter=text --coverage.reporter=lcov
 
+      - name: Build Project
+        run: npm run build
+
       - name: Authenticate with SonarQube Cloud (OIDC)
-        uses: SonarSource/sonarqube-auth-action@v1
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
         id: sonarqube-auth
 
       - name: SonarQube Cloud Scan
-        uses: SonarSource/sonarqube-scan-action@v9
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9
         with:
           args: >
             -Dsonar.organization=${{ steps.sonarqube-auth.outputs.organization }}
             -Dsonar.projectKey=${{ steps.sonarqube-auth.outputs.project-key }}
+            -Dsonar.sources=src
+            -Dsonar.tests=tests
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-
-      - name: Build Project
-        run: npm run build
-
-
+            -Dsonar.qualitygate.wait=true
