@@ -6,9 +6,11 @@
   "engines": {
     "node": ">=24.0.0"
   },
+  "type": "module",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
+    "test:compiled-adapter": "node tests/omega-compiled-import.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/**/*.ts tests/**/*.ts",
     "test": "vitest run",

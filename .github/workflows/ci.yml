@@ -51,7 +51,11 @@ jobs:
           args: >
             -Dsonar.organization=${{ steps.sonarqube-auth.outputs.organization }}
             -Dsonar.projectKey=${{ steps.sonarqube-auth.outputs.project-key }}
-            -Dsonar.sources=src
+            -Dsonar.sources=src,.github/workflows,.eslintrc.cjs,package.json,package-lock.json,tsconfig.json
             -Dsonar.tests=tests
+            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**,**/.tirion/**,**/.omega-sandbox-ownership/**,**/.step*-checkpoint.md,**/audit-report.json,**/.env*
+            -Dsonar.coverage.exclusions=.github/workflows/**,.eslintrc.cjs,package.json,package-lock.json,tsconfig.json
+            -Dsonar.githubactions.activate=true
+            -Dsonar.featureflag.cloud-security-enable-generic-yaml-and-json-analyzer=true
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.qualitygate.wait=true

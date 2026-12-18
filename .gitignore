@@ -47,6 +47,11 @@ web_modules/
 # TypeScript cache
 *.tsbuildinfo
 
+# Local workflow checkpoints, reports, and Omega ownership metadata
+/.step*-checkpoint.md
+/audit-report.json
+**/.omega-sandbox-ownership/
+
 # Checkpoints and traces
 .tirion/checkpoints/
 .tirion/traces/
