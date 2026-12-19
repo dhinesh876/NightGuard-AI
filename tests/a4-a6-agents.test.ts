@@ -88,6 +88,18 @@ describe('A6 morning report foundation', () => {
     expect(result.value?.report).toMatchObject({ discovered: ['ISS-2'], repaired: ['ISS-2'], pending: [], localValidation: [{ status: 'verified' }], qualityGates: [{ status: 'passed' }], recoveryEvents: [{ eventId: 'recovery-1' }] });
     expect(result.value?.report.deliveryReferences).toHaveLength(1);
   });
+  it('sorts issue identifiers with explicit locale-aware ordering', async () => {
+    const payload = reportInput();
+    const item = payload.items[0];
+    const orderedItems = [
+      { ...item, issue: { ...item.issue, stableId: 'a-issue' } },
+      { ...item, issue: { ...item.issue, stableId: 'Z-issue' } }
+    ];
+    const renderer = { createReport: async ({ report }: { report: MorningReport }) => ({ markdown: renderMorningReportMarkdown(report), evidence: [{ id: 'report', kind: 'audit' as const, uri: 'file:report', sha256: hash }] }) };
+    const result = await new A6MorningReporterAgent(renderer, audit, () => 99).execute(ctx('A6'), envelope('A6', { ...payload, items: orderedItems }));
+    expect(result.outcome).toBe('succeeded');
+    expect(result.value?.report.discovered).toEqual(['a-issue', 'Z-issue']);
+  });
   it('labels missing evidence unavailable and rejects mismatched renderer content or run identity', async () => {
     const payload = reportInput();
     const mismatch = new A6MorningReporterAgent({ createReport: async () => ({ markdown: 'fabricated', evidence: [{ id: 'report', kind: 'audit', uri: 'file:report' }] }) }, audit, () => 99);

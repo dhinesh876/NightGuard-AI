@@ -48,7 +48,7 @@ function buildReport(payload: ReportPayload, generatedAt: number): MorningReport
     if (item.deliveryReferences.some((ref) => !validDeliveryReference(ref, item.job.repairedCommitId))) throw new Error('Unverified delivery reference');
     byId.set(item.issue.stableId, item);
   }
-  const discovered = [...byId.keys()].sort();
+  const discovered = [...byId.keys()].sort((left, right) => left.localeCompare(right, 'en'));
   const repaired = discovered.filter((id) => {
     const repair = byId.get(id)?.repairResult;
     return !!repair && repair.outcome === 'succeeded';
